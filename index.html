@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#101426">
+  <meta name="description" content="Anime TCG - bộ sưu tập thẻ bài anime và đấu bài theo lượt.">
+  <title>Anime TCG</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <button class="icon-btn back-btn" id="backBtn" aria-label="Quay lại" hidden>‹</button>
+      <div class="brand"><span class="brand-mark">✦</span><div><strong>ANIME TCG</strong><small>DECK BATTLE</small></div></div>
+      <button class="icon-btn" id="installBtn" title="Cài đặt ứng dụng" hidden>⇩</button>
+    </header>
+
+    <main id="mainView">
+      <section class="page active" id="homePage">
+        <div class="hero">
+          <div class="hero-orbit">✧</div>
+          <p class="eyebrow">COLLECT · BUILD · DUEL</p>
+          <h1>YOUR LEGEND<br><span>BEGINS HERE</span></h1>
+          <p class="hero-copy">Tạo bộ bài của riêng bạn và bước vào đấu trường anime.</p>
+          <button class="primary-btn" data-go="battle">BẮT ĐẦU CHIẾN ĐẤU <b>➜</b></button>
+        </div>
+        <div class="stats-row">
+          <div class="stat-box"><small>THẺ SỞ HỮU</small><strong id="homeCardCount">0</strong></div>
+          <div class="stat-box"><small>TRONG BỘ BÀI</small><strong id="homeDeckCount">0/5</strong></div>
+          <div class="stat-box"><small>CHIẾN THẮNG</small><strong id="homeWins">0</strong></div>
+        </div>
+        <h2 class="section-title">TRUNG TÂM CHỈ HUY</h2>
+        <div class="menu-grid">
+          <button class="menu-card" data-go="collection"><span>▤</span><b>Bộ sưu tập</b><small>Quản lý và tạo thẻ</small></button>
+          <button class="menu-card" data-go="deck"><span>▣</span><b>Bộ bài</b><small>Xây dựng đội hình</small></button>
+          <button class="menu-card" data-go="battle"><span>⚔</span><b>Đấu trường</b><small>Đối đầu với AI</small></button>
+          <button class="menu-card" data-go="rules"><span>ⓘ</span><b>Hướng dẫn</b><small>Luật chơi cơ bản</small></button>
+        </div>
+        <p class="tiny-note">Bản chơi offline · Dữ liệu lưu trên thiết bị</p>
+      </section>
+
+      <section class="page" id="collectionPage">
+        <div class="page-heading"><div><p class="eyebrow">YOUR LIBRARY</p><h1>Bộ sưu tập</h1></div><button class="primary-btn compact" id="addCardBtn">＋ Tạo thẻ</button></div>
+        <div class="toolbar"><input id="searchCards" class="search" placeholder="Tìm tên nhân vật..." autocomplete="off"><select id="filterRarity"><option value="">Tất cả độ hiếm</option><option>N</option><option>R</option><option>SR</option><option>SSR</option><option>UR</option></select></div>
+        <div class="card-grid" id="collectionGrid"></div>
+        <div class="empty-state" id="collectionEmpty" hidden><div>✧</div><h3>Chưa có thẻ bài</h3><p>Tạo thẻ đầu tiên và chọn ảnh từ điện thoại.</p><button class="primary-btn" id="emptyAddBtn">＋ Tạo thẻ đầu tiên</button></div>
+      </section>
+
+      <section class="page" id="deckPage">
+        <div class="page-heading"><div><p class="eyebrow">FORMATION</p><h1>Bộ bài của tôi</h1></div><span class="count-pill" id="deckCount">0/5</span></div>
+        <p class="muted">Chọn tối đa 5 nhân vật. Nhấn vào thẻ để thêm hoặc bỏ khỏi đội hình.</p>
+        <div class="deck-slots" id="deckSlots"></div>
+        <h2 class="section-title">THẺ CÓ SẴN</h2>
+        <div class="card-grid" id="deckGrid"></div>
+        <div class="empty-state" id="deckEmpty" hidden><h3>Chưa có nhân vật</h3><p>Hãy tạo thẻ trong Bộ sưu tập trước.</p></div>
+      </section>
+
+      <section class="page" id="battlePage">
+        <div class="page-heading"><div><p class="eyebrow">SINGLE PLAYER</p><h1>Đấu trường</h1></div><span class="count-pill">PVE</span></div>
+        <div id="battleSetup" class="battle-setup">
+          <div class="arena-banner"><span>⚔</span><b>ARENA CHALLENGE</b><small>Đối đầu đội hình AI gồm 3 đối thủ</small></div>
+          <p class="muted center">Đội hình cần ít nhất 1 nhân vật để bắt đầu.</p>
+          <button class="primary-btn full" id="startBattleBtn">BẮT ĐẦU TRẬN ĐẤU</button>
+        </div>
+        <div id="battleArena" hidden>
+          <div class="turn-banner" id="turnBanner">Lượt của bạn</div>
+          <div class="combat-team enemy-team"><div class="team-label">ĐỐI THỦ <span id="enemyTeamHp"></span></div><div class="combatants" id="enemyCombatants"></div></div>
+          <div class="battle-log" id="battleLog" aria-live="polite">Trận đấu bắt đầu!</div>
+          <div class="combat-team player-team"><div class="team-label">ĐỘI CỦA BẠN <span id="playerTeamHp"></span></div><div class="combatants" id="playerCombatants"></div></div>
+          <div class="battle-actions"><button class="primary-btn" id="attackBtn">⚔ TẤN CÔNG</button><button class="secondary-btn" id="skillBtn">✦ KỸ NĂNG</button><button class="secondary-btn" id="endTurnBtn">KẾT THÚC LƯỢT</button></div>
+          <button class="text-btn" id="leaveBattleBtn">Rời trận đấu</button>
+        </div>
+        <div id="battleResult" hidden class="result-panel"></div>
+      </section>
+
+      <section class="page" id="rulesPage">
+        <p class="eyebrow">QUICK GUIDE</p><h1>Hướng dẫn</h1>
+        <article class="rule-card"><h3>1. Tạo thẻ nhân vật</h3><p>Vào Bộ sưu tập → Tạo thẻ. Bạn có thể chọn ảnh từ thư viện, đặt tên, độ hiếm, nguyên tố, HP, ATK, DEF và mô tả kỹ năng.</p></article>
+        <article class="rule-card"><h3>2. Xây dựng bộ bài</h3><p>Chọn tối đa 5 nhân vật. Bạn cần ít nhất một nhân vật để tham gia trận đấu.</p></article>
+        <article class="rule-card"><h3>3. Chiến đấu</h3><p>Mỗi lượt, bạn chọn một nhân vật còn sống để tấn công hoặc dùng kỹ năng. Sau đó kết thúc lượt để AI phản công.</p></article>
+        <article class="rule-card"><h3>4. Dữ liệu và ảnh</h3><p>Thẻ và ảnh được lưu cục bộ trên trình duyệt của thiết bị. Không xóa dữ liệu trang web nếu bạn muốn giữ bộ sưu tập.</p></article>
+        <article class="rule-card warning"><h3>Lưu ý về cài đặt</h3><p>Để cài như ứng dụng, trang web cần được đưa lên hosting HTTPS. Sau đó mở bằng Chrome và chọn “Thêm vào màn hình chính” hoặc “Cài đặt ứng dụng”.</p></article>
+      </section>
+    </main>
+
+    <nav class="bottom-nav" id="bottomNav">
+      <button class="nav-item active" data-go="home"><span>⌂</span><small>Trang chủ</small></button>
+      <button class="nav-item" data-go="collection"><span>▤</span><small>Thẻ bài</small></button>
+      <button class="nav-item" data-go="deck"><span>▣</span><small>Bộ bài</small></button>
+      <button class="nav-item" data-go="battle"><span>⚔</span><small>Chiến đấu</small></button>
+    </nav>
+  </div>
+
+  <dialog id="cardEditor" class="modal">
+    <form id="cardForm" method="dialog">
+      <div class="modal-head"><div><p class="eyebrow">CARD FORGE</p><h2 id="editorTitle">Tạo thẻ mới</h2></div><button type="button" class="close-btn" data-close="cardEditor">×</button></div>
+      <div class="image-picker" id="imagePicker">
+        <img id="imagePreview" alt="Ảnh thẻ xem trước" hidden>
+        <div id="imagePlaceholder"><span>＋</span><b>Chọn ảnh nhân vật</b><small>JPG, PNG hoặc WEBP</small></div>
+        <input type="file" id="cardImage" accept="image/*" hidden>
+        <button type="button" class="secondary-btn" id="chooseImageBtn">Chọn ảnh từ điện thoại</button>
+      </div>
+      <label>Tên nhân vật<input id="cardName" required maxlength="32" placeholder="Ví dụ: Akira"></label>
+      <div class="form-row"><label>Độ hiếm<select id="cardRarity"><option>N</option><option>R</option><option selected>SR</option><option>SSR</option><option>UR</option></select></label><label>Nguyên tố<select id="cardElement"><option>Hỏa</option><option>Thủy</option><option>Phong</option><option>Thổ</option><option>Ánh sáng</option><option>Bóng tối</option><option>Trung tính</option></select></label></div>
+      <div class="form-row three"><label>HP<input id="cardHp" type="number" min="1" max="99999" value="1000" required></label><label>ATK<input id="cardAtk" type="number" min="0" max="99999" value="180" required></label><label>DEF<input id="cardDef" type="number" min="0" max="99999" value="80" required></label></div>
+      <label>Kỹ năng<input id="cardSkill" maxlength="40" placeholder="Ví dụ: Hỏa kiếm"></label>
+      <label>Mô tả kỹ năng<textarea id="cardSkillDesc" rows="2" maxlength="160" placeholder="Mô tả hiệu ứng kỹ năng..."></textarea></label>
+      <div class="modal-actions"><button type="button" class="secondary-btn" data-close="cardEditor">Hủy</button><button type="submit" class="primary-btn">Lưu thẻ</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="cardDetails" class="modal detail-modal">
+    <div id="detailContent"></div>
+  </dialog>
+  <script src="app.js"></script>
+</body>
+</html>
